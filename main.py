@@ -45,7 +45,7 @@ def main():
     template_str = """You are a helpful AI assistant that answers the user question only based on the following context:
     {context}
     Question: {question}
-    Answer:"""
+    Then give the user a direct answer to the question based on the context. If the answer is not contained within the context, say "I don't know" and do not make up an answer."""
     prompt_template = PromptTemplate.from_template(template_str)
 
     # Initialize the LLM

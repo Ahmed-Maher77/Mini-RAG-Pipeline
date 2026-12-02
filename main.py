@@ -5,6 +5,10 @@ from langchain_huggingface import HuggingFaceEndpoint, ChatHuggingFace
 from dotenv import load_dotenv
 from langchain_ollama import ChatOllama
 
+from minirag.chunking import CHUNK_ELEMENT_TYPES
+from minirag.retrieval import search
+import argparse
+
 load_dotenv()
 
 
@@ -15,7 +19,7 @@ def getUserQuery():
 
 
 # Retrieve the most relevant chunks to the user query from Qdrant db
-def retrieveChunks(user_query):
+def retrieveChunks(user_query, source=None, element_type=None, page=None):
     # embed the user query - convert into vector embeddings
     embeddings = HuggingFaceEmbeddings(
         model_name="sentence-transformers/all-MiniLM-L6-v2"
@@ -28,18 +32,31 @@ def retrieveChunks(user_query):
     )
 
     # Retrieve the most relevant chunks
-    relevant_chunks = vector_store.similarity_search(
-        user_query,
-        k=3
+    relevant_chunks = search(
+        vector_store, user_query, k=3, source=source, element_type=element_type, page=page
     )
     return "\n\n".join([doc.page_content for doc in relevant_chunks])
 
 
 
+def build_parser():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", help="only chunks from this file name")
+    parser.add_argument(
+        "--element-type",
+        choices=CHUNK_ELEMENT_TYPES,
+        help="only chunks of this type ('title' = heading-only chunks, which are rare)",
+    )
+    parser.add_argument("--page", type=int, help="only chunks from this page")
+    return parser
+
+
 def main():
+    args = build_parser().parse_args()
+
     # Get user query + retrieve the most relevant chunks
     user_question = getUserQuery()
-    relevant_chunks = retrieveChunks(user_question)
+    relevant_chunks = retrieveChunks(user_question, args.source, args.element_type, args.page)
 
     # build a prompt template
     template_str = """You are a helpful AI assistant that answers the user question only based on the following context:

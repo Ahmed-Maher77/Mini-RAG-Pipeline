@@ -6,7 +6,7 @@ A minimal Retrieval-Augmented Generation (RAG) pipeline built with LangChain, Qd
 
 Mini-RAG demonstrates the core concepts of RAG systems:
 
-1. **Ingestion** — Load PDFs via the Unstructured API, split into overlapping text chunks, generate embeddings, and store them in Qdrant.
+1. **Ingestion** — Parse every PDF in `data/` with Unstructured (local partitioner, or the hosted API when a key is set) into typed elements, chunk them element-aware, generate embeddings, and store them in Qdrant.
 2. **Retrieval & Generation** — Embed a user query, retrieve the top-k most relevant chunks from the vector store, and pass them as context to an LLM for answer generation.
 
 ## Prerequisites
@@ -130,7 +130,15 @@ This project is released under the MIT License
 
 ## Element-aware ingestion and evaluation
 
-PDF ingestion now preserves title, narrative, list, and table elements with source and page metadata. Tables keep their structure, and pages without a usable text layer are OCRed with Tesseract when available, falling back automatically to RapidOCR (`rapidocr-onnxruntime`). Query-time filters are available with `python main.py --source AI-Art-Joanna-Zylinska.pdf --element-type table --page <page-number>` (each filter is optional).
+PDF ingestion now preserves title, narrative, list, and table elements with source and page metadata. `python ingestion.py` ingests every `*.pdf` in `data/` and stops with a clear error if there are none. Pages without a usable text layer are OCRed with Tesseract when available, falling back automatically to RapidOCR (`rapidocr-onnxruntime`).
+
+Details of the element handling:
+
+- Running headers, footers and page numbers (Unstructured `Header`, `Footer`, `PageNumber`) are dropped. Unknown categories (for example `FigureCaption`) are kept as narrative text. A missing page number is stored as `null`, not guessed.
+- Consecutive headings are kept together in the next chunk and in its `section_title` (`Chapter 1 / Intro`). A heading with nothing after it becomes a title-only chunk.
+- Tables: Unstructured flattens `Table.text`, so rows are rebuilt from `metadata.text_as_html` (one row per line, cells joined with ` | `, header first). Oversized tables are split row by row with the header repeated, and a single row longer than the chunk size is split too. The sample PDF in `data/` contains no tables (Unstructured and pdfplumber both find none), so table handling is demonstrated with test fixtures, not with the sample PDF.
+
+Query-time filters: `python main.py --source AI-Art-Joanna-Zylinska.pdf --element-type narrative --page <page-number>` (each filter is optional). `--element-type` accepts `narrative`, `list`, `table` and `title`; `title` only matches title-only chunks (a heading with no text after it), so it is rarely useful.
 
 Run `uv run python scripts/compare_parsers.py` to compare Unstructured, PyMuPDF, and pdfplumber on the PDFs in `data/` and regenerate `reports/parser-comparison.md`. Run `uv run python scripts/evaluate.py` to measure retrieval MRR/Recall@k and regenerate the chunk-size/overlap report; see `eval/README.md` for the labeling method. Run tests with `uv run pytest`.
 

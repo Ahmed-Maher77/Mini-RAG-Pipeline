@@ -11,10 +11,19 @@ from minirag.elements import partition_pdf_file
 load_dotenv()
 
 
+def find_pdfs(data_dir="data"):
+    pdfs = sorted(glob.glob(os.path.join(data_dir, "*.pdf")))
+    if not pdfs:
+        raise FileNotFoundError(
+            f"No PDF files found in '{data_dir}/'. Add at least one .pdf file there and re-run."
+        )
+    return pdfs
+
+
 def ingest_data(chunk_size=1000, chunk_overlap=200):
-    # ============ partition PDFs into typed elements (OCR for pages without text) ============
+    # ============ partition every PDF in data/ into typed elements (OCR for pages without text) ============
     documents = []
-    for pdf in sorted(glob.glob("data/*.pdf")):
+    for pdf in find_pdfs():
         elements = partition_pdf_file(pdf)
         # ============ element-aware chunks keep type, page, source and table structure ============
         documents += chunk_elements(elements, chunk_size, chunk_overlap)

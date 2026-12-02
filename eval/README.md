@@ -2,6 +2,10 @@
 
 This directory contains a small labeled evaluation set built from the repository's own knowledge base (`data/AI-Art-Joanna-Zylinska.pdf`) for measuring retrieval quality (MRR and Recall@k) and tuning chunk size / overlap. The evaluation script reports the query count from the data file.
 
+## Who wrote the queries and labels
+
+The git history does not record who authored `queries.json`. The queries and gold passages were drafted during this build with AI assistance and spot-checked against the PDF; they were not independently written or verified by a human annotator, so treat them as a small, informal sample.
+
 ## How the query set was labeled
 
 1. **Passage sampling**: Narrative elements were extracted from the repository PDF using `minirag.elements.partition_pdf_file` with Unstructured's local fast strategy, then sampled across the document to cover front matter, main chapters, figure captions, and back-cover text.

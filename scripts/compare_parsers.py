@@ -1,6 +1,6 @@
 """Compare Unstructured, PyMuPDF and pdfplumber on the repo's PDFs and write a report
-with real examples of where the old "join everything, split by characters" chunking
-produced bad chunks.
+with examples of where a simulated old "join everything, split by characters" chunking
+(the old splitter applied to the same text) produces bad chunks.
 
     uv run python scripts/compare_parsers.py            # -> reports/parser-comparison.md
 """
@@ -49,7 +49,8 @@ def plumber_pages(path):
 
 
 def old_chunks(elements):
-    """The original pipeline: join everything, split by characters (1000/200)."""
+    """Simulated old pipeline: the old join-everything, split-by-characters (1000/200) splitter
+    applied to the text of the current elements (not a re-run of the old code on its own parse)."""
     raw = "\n\n".join(e.text for e in elements)
     return RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200).split_text(raw)
 
@@ -98,17 +99,17 @@ def main():
         bad = [(c, p) for c, p in bad if p]
         counts = Counter(p for _, ps in bad for p in ps)
         new_bad = sum(1 for d in new if problems(d.page_content))
-        lines += [f"Old chunking: {len(old)} chunks, {len(bad)} flagged ({dict(counts)}).  ",
+        lines += [f"Simulated old chunking (old splitter applied to the same text): {len(old)} chunks, {len(bad)} flagged ({dict(counts)}).  ",
                   f"New element-aware chunking: {len(new)} chunks, {new_bad} flagged by the same heuristics, "
                   f"types {dict(Counter(d.metadata['element_type'] for d in new))}.", ""]
         shown: set[str] = set()
-        lines.append("### Real examples of bad chunks from the old pipeline")
+        lines.append("### Examples of bad chunks from the simulated old chunking (old splitter applied to the same text)")
         lines.append("")
         for i, (c, ps) in enumerate(bad):
             if all(p in shown for p in ps):
                 continue
             shown.update(ps)
-            lines += [f"**Old chunk #{i}** — {', '.join(ps)}", "", "```text", esc(c), "```", ""]
+            lines += [f"**Simulated old chunk #{i}** — {', '.join(ps)}", "", "```text", esc(c), "```", ""]
             if len(shown) >= 4:
                 break
         if not bad:

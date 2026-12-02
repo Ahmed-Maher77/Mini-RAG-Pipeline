@@ -5,6 +5,7 @@ from langchain_huggingface import HuggingFaceEndpoint, ChatHuggingFace
 from dotenv import load_dotenv
 from langchain_ollama import ChatOllama
 
+from minirag.chunking import CHUNK_ELEMENT_TYPES
 from minirag.retrieval import search
 import argparse
 
@@ -38,12 +39,20 @@ def retrieveChunks(user_query, source=None, element_type=None, page=None):
 
 
 
-def main():
+def build_parser():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", help="only chunks from this file name")
-    parser.add_argument("--element-type", choices=["title", "narrative", "list", "table"])
+    parser.add_argument(
+        "--element-type",
+        choices=CHUNK_ELEMENT_TYPES,
+        help="only chunks of this type ('title' = heading-only chunks, which are rare)",
+    )
     parser.add_argument("--page", type=int, help="only chunks from this page")
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    args = build_parser().parse_args()
 
     # Get user query + retrieve the most relevant chunks
     user_question = getUserQuery()

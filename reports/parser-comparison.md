@@ -7,16 +7,16 @@ OCR engine used: RapidOCR (Tesseract executable was not available; textless page
 
 | Parser | Pages | Characters | Time (s) | Notes |
 |---|---|---|---|---|
-| Unstructured | 166 with elements | 213041 | 221.5 | 788 elements: {'title': 384, 'narrative': 393, 'list': 11} |
-| PyMuPDF | 181 | 217104 | 0.8 | plain text, no element types |
-| pdfplumber | 181 | 213704 | 47.7 | 0 tables detected by find_tables() |
+| Unstructured | 166 with elements | 210295 | 100.1 | 534 elements: {'title': 131, 'narrative': 392, 'list': 11} |
+| PyMuPDF | 181 | 217104 | 0.9 | plain text, no element types |
+| pdfplumber | 181 | 213704 | 44.5 | 0 tables detected by find_tables() |
 
-Old chunking: 355 chunks, 151 flagged ({'stray page number inside text': 151, 'mostly short fragments (list/table/figure text flattened)': 3}).  
-New element-aware chunking: 438 chunks, 23 flagged by the same heuristics, types {'narrative': 433, 'list': 5}.
+Simulated old chunking (old splitter applied to the same text): 336 chunks, 12 flagged ({'stray page number inside text': 12, 'mostly short fragments (list/table/figure text flattened)': 1}).  
+New element-aware chunking: 392 chunks, 10 flagged by the same heuristics, types {'narrative': 387, 'list': 5}.
 
-### Real examples of bad chunks from the old pipeline
+### Examples of bad chunks from the simulated old chunking (old splitter applied to the same text)
 
-**Old chunk #0** — stray page number inside text
+**Simulated old chunk #0** — stray page number inside text
 
 ```text
 cover art, figures, and other media included with this book may be under different copyright restrictions.
@@ -32,7 +32,7 @@ acknowledgements 7
 ai (and) art: an introd …
 ```
 
-**Old chunk #1** — mostly short fragments (list/table/figure text flattened), stray page number inside text
+**Simulated old chunk #1** — mostly short fragments (list/table/figure text flattened), stray page number inside text
 
 ```text
 8. seeing like a Machine, Telling like a human 87

@@ -2150,12 +2150,16 @@ dependencies = [
     { name = "pillow" },
     { name = "pymupdf" },
     { name = "pytesseract" },
-    { name = "pytest" },
     { name = "python-dotenv" },
     { name = "qdrant-client" },
     { name = "rapidocr-onnxruntime" },
     { name = "sentence-transformers" },
     { name = "unstructured", extra = ["pdf"] },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
 ]
 
 [package.metadata]
@@ -2171,13 +2175,15 @@ requires-dist = [
     { name = "pillow", specifier = ">=13.0.0" },
     { name = "pymupdf", specifier = ">=2.2" },
     { name = "pytesseract", specifier = ">=0.3.13" },
-    { name = "pytest", specifier = ">=9.2.0" },
     { name = "python-dotenv", specifier = ">=1.2.3" },
     { name = "qdrant-client", specifier = ">=1.19.0" },
     { name = "rapidocr-onnxruntime", specifier = ">=1.4.4" },
     { name = "sentence-transformers", specifier = ">=6.0.1" },
     { name = "unstructured", extras = ["pdf"], specifier = ">=0.27.39" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
 
 [[package]]
 name = "ml-dtypes"

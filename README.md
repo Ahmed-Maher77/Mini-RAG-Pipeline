@@ -14,7 +14,7 @@ Mini-RAG demonstrates the core concepts of RAG systems:
 - Python 3.12+
 - [Qdrant](https://qdrant.tech/documentation/quickstart/) running locally on port 6333
 - [Ollama](https://ollama.com/) running locally with a compatible model
-- An [Unstructured](https://unstructured.io/) API key
+- Tesseract OCR installed if any PDF pages are scans without a text layer
 
 ## Installation
 
@@ -34,7 +34,7 @@ uv sync
 
 ## Configuration
 
-Create a `.env` file in the project root:
+An Unstructured API key is optional. Without it, ingestion uses Unstructured's local PDF partitioner. If using the hosted API, create a `.env` file in the project root:
 
 ```
 UNSTRUCTURED_API_KEY=your_unstructured_api_key
@@ -127,3 +127,11 @@ Mini-RAG/
 ## License
 
 This project is released under the MIT License
+
+## Element-aware ingestion and evaluation
+
+PDF ingestion now preserves title, narrative, list, and table elements with source and page metadata. Tables keep their structure, and pages without a usable text layer are sent through Tesseract OCR when it is installed. Query-time filters are available with `python main.py --source AI-Art-Joanna-Zylinska.pdf --element-type table --page <page-number>` (each filter is optional).
+
+Run `uv run python scripts/compare_parsers.py` to compare Unstructured, PyMuPDF, and pdfplumber on the PDFs in `data/` and regenerate `reports/parser-comparison.md`. Run `uv run python scripts/evaluate.py` to measure retrieval MRR/Recall@k and regenerate the chunk-size/overlap report; see `eval/README.md` for the labeling method. Run tests with `uv run pytest`.
+
+See [docs/skills-evidence.md](docs/skills-evidence.md) for the evidence mapped to each task part.

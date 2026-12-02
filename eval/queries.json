@@ -1,0 +1,100 @@
+[
+  {
+    "id": "q01",
+    "query": "What is Open Humanities Press and what is its mission?",
+    "gold_passage": "open humanities press is an international, scholar-led open access publishing collective whose mission is to make leading works of con- temporary critical thought freely available worldwide.",
+    "page": 6,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q02",
+    "query": "How does the author frame the notion of AI art in the book's title?",
+    "gold_passage": "The very notion of ‘ai art’ posited in the book’s title is a proposition, not a typological designation.",
+    "page": 16,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q03",
+    "query": "What does Zylinska borrow from Andrew Ng regarding the existential threat of AI?",
+    "gold_passage": "By borrowing from andrew ng’s scepticism with regard to the supposed existential threat posed by ai, i am not by any means advocating that we abandon criti- cality",
+    "page": 35,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q04",
+    "query": "What is shown in Figure 4, The Climate Clock, and what timestamp is recorded?",
+    "gold_passage": "screenshot of the reimagine ai’s / human impact Lab’s The Climate Clock, showing the status quo on June 27, 2019, at 11:28 GMT",
+    "page": 40,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q05",
+    "query": "Which museum dome was designed by an algorithm according to Neutres?",
+    "gold_passage": "the dome of the Louvre abu dhabi was designed by an algorithm",
+    "page": 65,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q06",
+    "query": "What are human viewers presented with as artistic output when the system supposedly forgets?",
+    "gold_passage": "the human viewers are presented with a moving set of transmogrified, somewhat painterly faces.",
+    "page": 81,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q07",
+    "query": "How does the author describe the aesthetics of moving images by Tyka, Kogan, Akten, and Klingemann?",
+    "gold_passage": "part dali, part manga, part screensaver art, these rather kitsch images produced by the likes of Tyka, Kogan, akten and Klingemann",
+    "page": 82,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q08",
+    "query": "What does Trevor Paglen's project It Began as a Military Experiment feature?",
+    "gold_passage": "paglen’s project It Began as a Military Experiment (2017) included in the Metro exhibition features rows of colour portrait photographs",
+    "page": 90,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q09",
+    "query": "How do technical and cultural algorithms reveal a nonhuman element in human-taken photographs?",
+    "gold_passage": "most people’s wedding photographs, holiday snapshot and instagram feeds look uncannily similar.",
+    "page": 109,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q10",
+    "query": "How do some artists rationalize offering creative diversions to crowdworkers exposed to mindless HITs?",
+    "gold_passage": "artists sometimes alleviate their conscience by believ- ing that they offer a diversion to workers exposed to the chain of otherwise mindless hiTs",
+    "page": 121,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q11",
+    "query": "Which gig-economy actors bankrolled by Silicon Valley capital are mentioned alongside Fiverr?",
+    "gold_passage": "Fiverr, but also other actors in the ‘disruptive’ gig econ- omy, bankrolled by silicon Valley capital, such as Uber and deliveroo drivers",
+    "page": 125,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q12",
+    "query": "Where was Katja Novitskova's installation Pattern of Activation exhibited in 2019?",
+    "gold_passage": "Katja novitskova, detail of installation Pattern of Activa- tion (Mamaroo nursery, dawn chorus), from exhibition for preis der nationalgalerie at hamburger Bahnhof, Berlin, 2019.",
+    "page": 138,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q13",
+    "query": "What could intelligent work on artificial intelligence attempt regarding art and human vision?",
+    "gold_passage": "sever that link between the work of art and human vision, going beyond the mere aesthesis of human experience",
+    "page": 144,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  },
+  {
+    "id": "q14",
+    "query": "What does the back-cover blurb say Joanna Zylinska's book asks us to question?",
+    "gold_passage": "This provocative book asks us to question not only so-called machinic creativity but also, crucially, creativity in humans.",
+    "page": 181,
+    "source": "AI-Art-Joanna-Zylinska.pdf"
+  }
+]

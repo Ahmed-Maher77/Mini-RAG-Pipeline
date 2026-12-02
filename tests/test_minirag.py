@@ -99,3 +99,34 @@ def test_missing_tesseract_fails_visibly_instead_of_dropping_pages(tmp_path):
     with pytest.raises(OCRUnavailable, match="no tesseract"):
         ocr_elements('x.pdf', [1, 2], ocr=no_tesseract)
 
+
+
+def test_rapidocr_fallback_recovers_text_from_rendered_image(tmp_path, monkeypatch):
+    import io
+    import pytesseract
+    from PIL import Image, ImageDraw, ImageFont
+    from minirag.elements import ocr_page
+
+    img = Image.new("RGB", (480, 120), "white")
+    draw = ImageDraw.Draw(img)
+    font = ImageFont.load_default(size=32)
+    draw.text((20, 35), "Scanned invoice 42", fill="black", font=font)
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    pdf = str(tmp_path / "scanned.pdf")
+    doc = fitz.open()
+    page = doc.new_page(width=480, height=120)
+    page.insert_image(page.rect, stream=buf.getvalue())
+    doc.save(pdf)
+    doc.close()
+
+    def raise_missing(*args, **kwargs):
+        raise pytesseract.TesseractNotFoundError()
+
+    monkeypatch.setattr(pytesseract, "image_to_string", raise_missing)
+
+    assert pages_without_text(pdf) == [1]
+    recovered = ocr_page(pdf, 1)
+    assert "Scanned" in recovered
+    assert "42" in recovered

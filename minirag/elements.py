@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import os
+import shutil
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 import pymupdf as fitz
 
@@ -29,7 +31,25 @@ class Element:
 
 
 class OCRUnavailable(RuntimeError):
-    """Raised when the Tesseract OCR binary is not available."""
+    """Raised when neither Tesseract nor RapidOCR is available."""
+
+
+def ocr_engine() -> str | None:
+    """Return the active OCR engine name ('tesseract', 'rapidocr', or None)."""
+    if shutil.which("tesseract") is not None:
+        return "tesseract"
+    try:
+        import rapidocr_onnxruntime  # noqa: F401
+        return "rapidocr"
+    except ImportError:
+        return None
+
+
+@lru_cache(maxsize=1)
+def _rapidocr():
+    from rapidocr_onnxruntime import RapidOCR
+
+    return RapidOCR()
 
 
 def pages_without_text(pdf_path: str, min_chars: int = 20) -> list[int]:
@@ -38,26 +58,41 @@ def pages_without_text(pdf_path: str, min_chars: int = 20) -> list[int]:
         return [i + 1 for i, p in enumerate(doc) if len(p.get_text().strip()) < min_chars]
 
 
+def _ocr_image(img) -> str:
+    """OCR a PIL image with Tesseract, falling back to RapidOCR if Tesseract is missing."""
+    try:
+        import pytesseract
+
+        return pytesseract.image_to_string(img).strip()
+    except (ImportError, Exception) as exc:
+        # Only swallow missing-Tesseract errors; re-raise unexpected failures.
+        if not isinstance(exc, ImportError) and type(exc).__name__ != "TesseractNotFoundError":
+            raise
+    try:
+        result, _ = _rapidocr()(img)
+    except Exception as e:
+        raise OCRUnavailable(f"Tesseract not found and RapidOCR failed: {e}") from e
+    if not result:
+        return ""
+    return "\n".join(line[1] for line in result if len(line) > 1 and line[1]).strip()
+
+
 def ocr_page(pdf_path: str, page: int, dpi: int = 200) -> str:
-    """OCR a single page by rendering it to an image and running Tesseract."""
-    import pytesseract
+    """OCR a single page by rendering it to an image and running Tesseract or RapidOCR."""
     from PIL import Image
 
     with fitz.open(pdf_path) as doc:
         pix = doc[page - 1].get_pixmap(dpi=dpi)
     img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-    try:
-        return pytesseract.image_to_string(img).strip()
-    except pytesseract.TesseractNotFoundError as e:
-        raise OCRUnavailable(str(e)) from e
+    return _ocr_image(img)
 
 
 def ocr_elements(pdf_path: str, pages: list[int], ocr=ocr_page) -> list[Element]:
     """OCR the given pages; each non-empty paragraph becomes a narrative element."""
     out: list[Element] = []
     for page in pages:
-        # Fail visibly rather than silently dropping pages if the system OCR
-        # executable is missing. The caller can install Tesseract and retry.
+        # Fail visibly rather than silently dropping pages if no OCR engine is
+        # available.
         text = ocr(pdf_path, page)
         for para in (p.strip() for p in text.split("\n\n")):
             if para:
